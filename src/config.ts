@@ -84,5 +84,9 @@ export function getConfig(): ResolvedConfig {
   process.stderr.write("  1. Run: superx login\n");
   process.stderr.write("  2. Or set: export SUPERX_API_KEY=sxk_...\n");
   process.stderr.write("Create an API key at https://app.superx.so/account?tab=api\n");
+  process.stderr.write("No SuperX account yet?\n");
+  process.stderr.write("  Sign up: https://app.superx.so/login?ref=cli\n");
+  process.stderr.write("  Pricing: https://superx.so/pricing\n");
+  process.stderr.write("  Or run:  superx plans (prices and buy links, no login needed)\n");
   process.exit(1);
 }

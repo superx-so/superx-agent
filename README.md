@@ -33,6 +33,8 @@ Requires Node.js 18 or newer.
 
 Create an API key in the SuperX app: [app.superx.so/account?tab=api](https://app.superx.so/account?tab=api)
 
+No SuperX account yet? `superx plans` prints the plans, prices and checkout links without a login. The API is included in Pro, Advanced and Ultra.
+
 ### Option 1: Guided login (local use)
 
 ```bash
@@ -337,6 +339,15 @@ superx articles:cover <article-id> --style "dark, minimal, geometric" --no-attac
 
 Publishing requires X Premium on the connected account and spends post quota; X also enforces its own article limits (10 drafts and 5 publishes per day). Scheduling deducts quota up front and refunds it on `articles:unschedule` or `articles:delete`. `articles:cover` generates from the article's title (a title is required) and attaches the result unless `--no-attach` is passed.
 
+### Plans and prices
+
+```bash
+superx plans                 # Prices, trial rules and buy links; works without auth
+superx plans 2>/dev/null | jq # JSON only
+```
+
+The readable summary goes to stderr and the JSON goes to stdout.
+
 ### Docs
 
 ```bash
@@ -430,6 +441,7 @@ The CLI talks to these SuperX API endpoints (base `https://api.superx.so/v1`):
 | `/queue-settings` | GET | `queue:get` |
 | `/queue-settings` | PATCH | `queue:set` |
 | `/docs` | GET | `docs` (no auth) |
+| `/plans` | GET | `plans` (no auth) |
 
 Full API reference: [docs.superx.so](https://docs.superx.so)
 
@@ -442,7 +454,7 @@ Full API reference: [docs.superx.so](https://docs.superx.so)
 | `SUPERX_API_KEY` | No* | - | API key; used when no credentials file exists |
 | `SUPERX_API_URL` | No | `https://api.superx.so/v1` | Full API base URL including path |
 
-*Either `superx login` or `SUPERX_API_KEY` is required for everything except `superx docs`.
+*Either `superx login` or `SUPERX_API_KEY` is required for everything except `superx plans`, `superx docs` and the `skills:*` commands.
 
 ---
 
@@ -474,7 +486,7 @@ Exit code `0` = success, `1` = error. Error codes come straight from the API:
 | `idempotency_key_reuse` (409) | Same `--idempotency-key` with a different body |
 | `rate_limited` (429) | Back off; stderr includes the retry delay |
 
-Rate limits per key: 60 reads/min, 10,000 reads/day, 10 writes/min, 300 writes/day. Every authenticated response carries `X-RateLimit-*` headers (visible via `superx status`).
+Rate limits depend on your plan and are shared by all your keys, the CLI and MCP: Pro 30 reads/min and 10 writes/min, Advanced 120 and 30, Ultra 400 and 60. Daily limits: https://docs.superx.so/rate-limits. Every authenticated response carries `X-RateLimit-*` headers (visible via `superx status`).
 
 ---
 
@@ -508,6 +520,7 @@ src/
     ├── context.ts    # context:get / context:set / context:products / context:products:set / context:products:delete
     ├── queue.ts      # queue:get / queue:set
     ├── articles.ts   # articles:list/get/create/update/delete/publish/schedule/unschedule/cover
+    ├── plans.ts      # plans
     └── docs.ts       # docs
 ```
 
@@ -594,6 +607,7 @@ superx articles:cover <id> --style "minimal"  # AI cover, 60-100s
 superx articles:delete <id>
 
 # Docs and help
+superx plans                    # Prices and buy links, no login
 superx docs
 superx --help
 superx scheduled:create --help

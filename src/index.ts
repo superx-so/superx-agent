@@ -119,6 +119,7 @@ import {
 } from "./commands/dm";
 import { queueGet, queueSet } from "./commands/queue";
 import { skillsList, skillsInstall } from "./commands/skills";
+import { plans } from "./commands/plans";
 import { docs } from "./commands/docs";
 
 /** Wrap a handler: API errors go to stderr with the API's error code, exit 1. */
@@ -2067,6 +2068,7 @@ yargs(hideBin(process.argv))
         ),
     run(skillsInstall)
   )
+  .command("plans", "Show SuperX plans, prices and buy links (no auth needed)", {}, run(plans))
   .command("docs", "Print the SuperX API quickstart (markdown, no auth needed)", {}, run(docs))
   .demandCommand(1, "Specify a command. Run: superx --help")
   .strict()
